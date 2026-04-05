@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Juego Didáctico - Acomoda los Colores</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="game-container" id="gameContainer">
+    <!-- Pantalla de inicio (hoja 0) -->
+    <div id="startScreen" class="screen">
+        <h2>✨ JUEGO DE COLORES ✨</h2>
+        <div class="sub">¡Dos jugadores, diversión y memoria visual!</div>
+        <div class="btn-group">
+            <button class="dif-btn" data-diff="3">💎 3 Diamantes</button>
+            <button class="dif-btn" data-diff="6">💎💎 6 Diamantes</button>
+            <button class="dif-btn" data-diff="10">💎💎💎 10 Diamantes</button>
+        </div>
+        <div style="text-align: center; margin-top: 10px;">
+            <button id="startPrepararBtn" style="background: #f4a261; display: none;">🎮 PREPARA 🎮</button>
+        </div>
+        <div class="footer-note">¡Toca y arrastra los diamantes!</div>
+    </div>
+
+    <!-- Pantalla de organización (Jugador 1: acomoda colores) -->
+    <div id="organizeScreen" class="screen" style="display: none;">
+        <h2>🎨 JUGADOR 1 🎨</h2>
+        <div class="sub">Arrastra los diamantes para decidir la posición de los colores</div>
+        <div id="organizeArea" class="diamonds-area"></div>
+        <div class="btn-group">
+            <button id="backFromOrganize" class="back-btn">⬅ Regresar</button>
+            <button id="confirmOrganize" class="ready-btn" style="width: auto;">✅ LISTO, CONTINUAR</button>
+        </div>
+    </div>
+
+    <!-- Pantalla de juego (Jugador 2: intercambiar colores) -->
+    <div id="gameScreen" class="screen" style="display: none;">
+        <h2>🎯 JUGADOR 2 🎯</h2>
+        <div class="sub">Intercambia los colores hasta encontrar la combinación secreta</div>
+        
+        <!-- Contador de aciertos -->
+        <div id="counterDisplay" class="counter-box">
+            🎯 ACIERTOS: <span id="correctCount">0</span> / <span id="totalCount">0</span>
+        </div>
+        
+        <div id="slotsArea" class="drag-board">
+            <div class="drag-title">⬜ Intercambia los colores arrastrando:</div>
+            <div id="targetSlots" class="drag-row"></div>
+        </div>
+        
+        <div id="gameMessage" class="message">🔍 Arrastra un color sobre otro para intercambiarlos. ¡Puedes hacerlo todas las veces que quieras!</div>
+        
+        <div class="btn-group">
+            <button id="backFromGame" class="back-btn">⬅ Salir al inicio</button>
+            <button id="verifyAttempt" style="background: #2196F3;">✨ Verificar intento ✨</button>
+        </div>
+    </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
