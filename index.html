@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="claro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Juego Didáctico - Acomoda los Colores · Cambia colores</title>
+<style>
+  /* ============================================================
+     CAMBIA COLORES · ACOMODA LOS COLORES
+     Un solo archivo: HTML + CSS + JS juntos.
+     ============================================================ */
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+  :root{
+    --bg-a:#1e3c72; --bg-b:#2a5298; --bg-c:#3f6eb3;
+    --card:#fff9e8; --card-2:#fff3d6;
+    --ink:#2d3e50; --ink-soft:#5b6b7d;
+    --title:#ff6b4a; --title-shadow:#ffe0a3;
+    --btn:#ffc857; --btn-edge:#b4621a;
+    --btn-orange:#ff8c42; --btn-orange-edge:#a23b0a;
+    --btn-green:#3bc28c; --btn-green-edge:#1d6b4a;
+    --btn-blue:#2196F3; --btn-blue-edge:#1565c0;
+    --btn-gray:#6c757d; --btn-gray-edge:#3b3f46;
+    --panel:#ffffff; --line:#e8dcc0;
+    --counter-a:#667eea; --counter-b:#764ba2;
+    --msg-bg:#ffecb3; --msg-ink:#5d4a12;
+    --shadow:0 20px 40px rgba(0,0,0,.30);
+    --focus:#ff9800;
+  }
+  html[data-theme="nocturno"]{
+    --bg-a:#0b1530; --bg-b:#14264d; --bg-c:#1d3468;
+    --card:#1b2742; --card-2:#223154;
+    --ink:#f2ecdc; --ink-soft:#b9c4da;
+    --title:#ff9a7a; --title-shadow:#4a2c1c;
+    --panel:#24335a; --line:#3a4a78;
+    --msg-bg:#3a3460; --msg-ink:#ffe9a8;
+    --shadow:0 20px 40px rgba(0,0,0,.55);
+  }
+
+  body{
+    font-family:'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+    background:linear-gradient(135deg, var(--bg-a), var(--bg-b) 55%, var(--bg-c));
+    background-attachment:fixed;
+    min-height:100vh;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:18px 14px calc(18px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    color:var(--ink);
+    user-select:none; -webkit-user-select:none;
+  }
+
+  /* ---------- Mini menú ☰ esquina superior ---------- */
+  .mini-menu{ position:fixed; top:calc(10px + env(safe-area-inset-top, 0px)); right:12px; z-index:60; }
+  .mini-menu-btn{
+    width:46px; height:46px; border-radius:50%; border:2px solid rgba(255,255,255,.55);
+    background:rgba(20,38,77,.55); color:#fff; font-size:1.25rem; cursor:pointer;
+    backdrop-filter:blur(6px); box-shadow:0 6px 16px rgba(0,0,0,.35);
+    display:flex; align-items:center; justify-content:center; touch-action:manipulation;
+  }
+  .mini-menu-btn:active{ transform:scale(.94); }
+  .mini-menu-panel{
+    position:absolute; top:54px; right:0; width:236px;
+    background:var(--panel); color:var(--ink); border:1px solid var(--line);
+    border-radius:18px; box-shadow:0 18px 40px rgba(0,0,0,.35); padding:8px;
+    display:none; flex-direction:column; gap:2px;
+  }
+  .mini-menu-panel.open{ display:flex; animation:pop .18s ease; }
+  @keyframes pop{ from{ opacity:0; transform:translateY(-6px) scale(.98);} to{ opacity:1; transform:none;} }
+  .mini-menu-panel button{
+    display:flex; align-items:center; gap:10px; width:100%; text-align:left;
+    background:none; border:none; color:var(--ink); font:inherit; font-weight:600;
+    padding:12px 12px; border-radius:12px; cursor:pointer; min-height:46px; touch-action:manipulation;
+  }
+  .mini-menu-panel button:hover, .mini-menu-panel button:focus-visible{ background:var(--card-2); outline:none; }
+
+  /* ---------- Tarjeta principal ---------- */
+  .game-container{
+    width:100%; max-width:720px;
+    background:rgba(255,255,255,.18); backdrop-filter:blur(8px);
+    border-radius:44px; padding:14px;
+    box-shadow:var(--shadow), inset 0 1px 2px rgba(255,255,255,.4);
+  }
+  .screen{
+    background:linear-gradient(180deg, var(--card), var(--card-2));
+    border-radius:36px; padding:26px 20px 24px;
+    box-shadow:0 15px 25px rgba(0,0,0,.18);
+    animation:slideUp .45s cubic-bezier(.2,.9,.4,1.1);
+  }
+  @keyframes slideUp{ from{ opacity:0; transform:translateY(34px);} to{ opacity:1; transform:none;} }
+  .hidden{ display:none !important; }
+
+  h1,h2{ text-align:center; color:var(--title); letter-spacing:1.5px; text-shadow:3px 3px 0 var(--title-shadow); line-height:1.15; }
+  h1{ font-size:clamp(1.7rem, 6.5vw, 2.5rem); margin-bottom:8px; }
+  h2{ font-size:clamp(1.45rem, 5.5vw, 2rem); margin-bottom:10px; }
+  .sub{ text-align:center; color:var(--ink-soft); font-weight:700; margin-bottom:20px; font-size:clamp(.95rem,3.6vw,1.05rem); }
+
+  /* Diamantes decorativos de la portada */
+  .cover-gems{ display:flex; justify-content:center; gap:14px; margin:4px 0 16px; }
+  .cover-gem{
+    width:34px; height:34px; clip-path:polygon(50% 0%,100% 50%,50% 100%,0% 50%);
+    animation:floaty 2.6s ease-in-out infinite;
+  }
+  .cover-gem:nth-child(2){ animation-delay:.35s; } .cover-gem:nth-child(3){ animation-delay:.7s; }
+  .cover-gem:nth-child(4){ animation-delay:1.05s; } .cover-gem:nth-child(5){ animation-delay:1.4s; }
+  @keyframes floaty{ 0%,100%{ transform:translateY(0) rotate(0deg);} 50%{ transform:translateY(-8px) rotate(6deg);} }
+
+  /* ---------- Botones ---------- */
+  .btn-group{ display:flex; flex-wrap:wrap; justify-content:center; gap:12px; margin:16px 0; }
+  button.btn{
+    background:var(--btn); border:none; padding:13px 24px; min-height:50px;
+    font-size:1.12rem; font-weight:800; border-radius:50px; color:#2d3e50;
+    cursor:pointer; box-shadow:0 6px 0 var(--btn-edge); font-family:inherit;
+    transition:transform .12s ease, box-shadow .12s ease, filter .12s ease;
+    touch-action:manipulation;
+  }
+  button.btn:active{ transform:translateY(4px); box-shadow:0 2px 0 var(--btn-edge); }
+  button.btn:focus-visible{ outline:3px solid var(--focus); outline-offset:3px; }
+  .btn-orange{ background:var(--btn-orange); color:#fff; box-shadow:0 6px 0 var(--btn-orange-edge); }
+  .btn-orange:active{ box-shadow:0 2px 0 var(--btn-orange-edge); }
+  .btn-green{ background:var(--btn-green); color:#fff; box-shadow:0 6px 0 var(--btn-green-edge); }
+  .btn-green:active{ box-shadow:0 2px 0 var(--btn-green-edge); }
+  .btn-blue{ background:var(--btn-blue); color:#fff; box-shadow:0 6px 0 var(--btn-blue-edge); }
+  .btn-blue:active{ box-shadow:0 2px 0 var(--btn-blue-edge); }
+  .btn-gray{ background:var(--btn-gray); color:#fff; box-shadow:0 6px 0 var(--btn-gray-edge); }
+  .btn-gray:active{ box-shadow:0 2px 0 var(--btn-gray-edge); }
+  .btn-big{ font-size:1.35rem; padding:16px 34px; }
+  .btn[disabled]{ opacity:.45; pointer-events:none; }
+
+  /* ---------- Selectores de la portada ---------- */
+  .pick-label{ text-align:center; font-weight:800; color:var(--ink-soft); margin:18px 0 10px; font-size:.95rem; letter-spacing:.4px; }
+  .mode-row{ display:grid; grid-template-columns:1fr 1fr; gap:12px; max-width:560px; margin:0 auto; }
+  .mode-card{
+    background:var(--panel); border:3px solid var(--line); border-radius:22px;
+    padding:16px 12px; cursor:pointer; font-family:inherit; color:var(--ink);
+    text-align:center; transition:border-color .15s ease, transform .15s ease, background .15s ease;
+    min-height:104px; touch-action:manipulation;
+  }
+  .mode-card .mode-emoji{ font-size:1.9rem; display:block; margin-bottom:4px; }
+  .mode-card .mode-name{ font-weight:900; font-size:1.05rem; display:block; }
+  .mode-card .mode-desc{ color:var(--ink-soft); font-size:.85rem; font-weight:600; display:block; margin-top:3px; line-height:1.35; }
+  .mode-card.selected{ border-color:var(--btn-orange); background:var(--card-2); transform:translateY(-2px); box-shadow:0 8px 18px rgba(0,0,0,.14); }
+  .mode-card:focus-visible{ outline:3px solid var(--focus); outline-offset:2px; }
+
+  .dif-row{ display:flex; flex-wrap:wrap; justify-content:center; gap:12px; }
+  .dif-btn{ min-width:118px; filter:saturate(.55) opacity(.82); }
+  .dif-btn.selected{ filter:none; outline:3px solid var(--focus); outline-offset:2px; transform:translateY(-2px); }
+  .hint{ text-align:center; color:var(--ink-soft); font-weight:700; min-height:1.4em; margin-top:6px; }
+  .best-line{ text-align:center; color:var(--ink-soft); font-weight:700; font-size:.92rem; margin-top:10px; min-height:1.3em; }
+  .footer-note{ text-align:center; margin-top:22px; font-size:.85rem; color:var(--ink-soft); font-weight:700; }
+
+  /* ---------- Tablero de diamantes ---------- */
+  .board{
+    display:flex; flex-wrap:wrap; justify-content:center;
+    gap:16px 18px; margin:22px auto 8px; max-width:600px;
+  }
+  .gem-wrap{ display:flex; flex-direction:column; align-items:center; gap:3px; border-radius:16px; padding:2px; }
+  .gem-wrap:focus-within{ outline:3px solid var(--focus); outline-offset:1px; }
+  .pos-num{ font-weight:900; color:var(--ink-soft); font-size:.85rem; line-height:1; }
+  .gem{
+    --gem-size:82px;
+    width:var(--gem-size); height:var(--gem-size);
+    border:none; padding:0; cursor:grab; position:relative;
+    clip-path:polygon(50% 0%,100% 50%,50% 100%,0% 50%);
+    display:flex; align-items:center; justify-content:center;
+    font-size:calc(var(--gem-size) * .42);
+    touch-action:none; font-family:inherit;
+    transition:transform .15s ease, filter .15s ease, opacity .15s ease;
+    filter:drop-shadow(0 7px 8px rgba(0,0,0,.28));
+  }
+  .board.diff-3 .gem{ --gem-size:min(104px, 26vw); }
+  .board.diff-6 .gem{ --gem-size:min(92px, 25vw); }
+  .board.diff-10 .gem{ --gem-size:min(80px, 16.5vw); }
+  .gem::before{ /* faceta superior: brillo */
+    content:''; position:absolute; inset:0;
+    background:linear-gradient(160deg, rgba(255,255,255,.75) 0%, rgba(255,255,255,.12) 38%, transparent 55%);
+    clip-path:polygon(50% 0%,100% 50%,50% 50%,0% 50%);
+    pointer-events:none;
+  }
+  .gem::after{ /* faceta inferior: sombra suave */
+    content:''; position:absolute; inset:0;
+    background:linear-gradient(200deg, transparent 45%, rgba(0,0,0,.22) 100%);
+    clip-path:polygon(0% 50%,50% 50%,100% 50%,50% 100%);
+    pointer-events:none;
+  }
+  .gem .gem-emoji{ position:relative; z-index:1; pointer-events:none; text-shadow:0 2px 4px rgba(0,0,0,.25); }
+  .gem:active{ cursor:grabbing; }
+  .gem.selected{ transform:scale(1.14) rotate(-4deg); filter:drop-shadow(0 0 14px gold) drop-shadow(0 8px 8px rgba(0,0,0,.3)); z-index:2; }
+  .gem.drag-source{ opacity:.35; transform:scale(.92); }
+  .gem.drag-over{ transform:scale(1.16); filter:drop-shadow(0 0 16px #7cb342) drop-shadow(0 8px 8px rgba(0,0,0,.3)); }
+  .gem.correct-flash{ animation:correctPulse .85s ease; }
+  @keyframes correctPulse{
+    0%,100%{ transform:scale(1); }
+    35%{ transform:scale(1.18); filter:drop-shadow(0 0 18px #8bc34a) brightness(1.25); }
+    65%{ transform:scale(1.08); filter:drop-shadow(0 0 12px #8bc34a) brightness(1.15); }
+  }
+  .gem.winner-glow{ animation:winnerPulse .55s ease-in-out 3; }
+  @keyframes winnerPulse{
+    0%,100%{ transform:scale(1); filter:brightness(1) drop-shadow(0 7px 8px rgba(0,0,0,.28)); }
+    50%{ transform:scale(1.12); filter:brightness(1.35) drop-shadow(0 0 20px gold); }
+  }
+  .drag-ghost{
+    position:fixed; z-index:90; pointer-events:none;
+    clip-path:polygon(50% 0%,100% 50%,50% 100%,0% 50%);
+    display:flex; align-items:center; justify-content:center;
+    filter:drop-shadow(0 14px 14px rgba(0,0,0,.4));
+    transform:translate(-50%,-58%) scale(1.12) rotate(-5deg);
+  }
+
+  /* ---------- Marcadores del juego ---------- */
+  .counter-box{
+    text-align:center; background:linear-gradient(135deg, var(--counter-a), var(--counter-b));
+    color:#fff; padding:13px 16px; border-radius:50px; font-weight:800;
+    font-size:clamp(1.05rem,4.4vw,1.3rem); margin:6px auto 4px; max-width:520px;
+    box-shadow:0 5px 16px rgba(0,0,0,.22);
+  }
+  .counter-box .big{ font-size:1.55em; color:#ffeb3b; }
+  .counter-box.bump{ animation:bump .35s ease; }
+  @keyframes bump{ 0%,100%{ transform:scale(1);} 45%{ transform:scale(1.045);} }
+  .stats-row{ display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin:12px 0 2px; }
+  .stat-chip{
+    background:var(--panel); border:2px solid var(--line); border-radius:999px;
+    padding:7px 16px; font-weight:800; color:var(--ink); font-size:.98rem; min-height:38px;
+    display:inline-flex; align-items:center; gap:6px;
+  }
+  .stat-chip b{ color:var(--title); font-variant-numeric:tabular-nums; }
+
+  .message{
+    text-align:center; background:var(--msg-bg); color:var(--msg-ink);
+    padding:13px 16px; border-radius:26px; font-weight:800; margin:16px auto 4px;
+    max-width:560px; line-height:1.4; min-height:52px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .message.win{ background:linear-gradient(135deg,#4caf50,#45a049); color:#fff; font-size:1.12rem; }
+
+  /* Cuenta regresiva de memoria */
+  .memory-bar-wrap{ max-width:420px; margin:14px auto 2px; text-align:center; }
+  .memory-count{ font-size:2rem; font-weight:900; color:var(--title); font-variant-numeric:tabular-nums; }
+  .memory-bar{ height:14px; background:var(--line); border-radius:999px; overflow:hidden; margin-top:6px; }
+  .memory-bar-fill{ height:100%; width:100%; border-radius:999px; background:linear-gradient(90deg,#3bc28c,#ffc857,#ff6b4a); transition:width .1s linear; }
+
+  .pass-emoji{ font-size:4.2rem; text-align:center; display:block; margin:10px 0 4px; animation:floaty 2.4s ease-in-out infinite; }
+
+  /* ---------- Ventanas (ayuda, retos, mirar, victoria) ---------- */
+  .overlay{
+    position:fixed; inset:0; z-index:80; background:rgba(8,16,38,.62);
+    backdrop-filter:blur(4px); display:none; align-items:center; justify-content:center;
+    padding:16px;
+  }
+  .overlay.open{ display:flex; }
+  .overlay-card{
+    background:linear-gradient(180deg, var(--card), var(--card-2)); color:var(--ink);
+    border-radius:30px; padding:26px 22px; width:100%; max-width:480px;
+    max-height:88vh; overflow-y:auto; box-shadow:0 24px 50px rgba(0,0,0,.4);
+    animation:pop .22s ease; position:relative;
+  }
+  .overlay-card h2{ margin-bottom:14px; }
+  .overlay-card p{ line-height:1.55; margin-bottom:10px; font-weight:600; color:var(--ink); }
+  .overlay-card ul{ margin:0 0 12px 20px; line-height:1.55; font-weight:600; }
+  .challenge-item{
+    display:flex; align-items:center; gap:12px; background:var(--panel);
+    border:2px solid var(--line); border-radius:18px; padding:12px 14px; margin-bottom:10px;
+  }
+  .challenge-item .ch-star{ font-size:1.7rem; line-height:1; }
+  .challenge-item .ch-text{ font-weight:800; line-height:1.35; }
+  .challenge-item .ch-state{ color:var(--ink-soft); font-size:.85rem; font-weight:700; }
+  .challenge-item.done{ border-color:#ffc857; }
+  .win-stars{ text-align:center; font-size:2.6rem; letter-spacing:6px; margin:2px 0 8px; }
+  .win-stats{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+  .win-stat{ background:var(--panel); border:2px solid var(--line); border-radius:18px; padding:12px; text-align:center; }
+  .win-stat .ws-label{ color:var(--ink-soft); font-weight:800; font-size:.85rem; }
+  .win-stat .ws-value{ font-size:1.5rem; font-weight:900; color:var(--title); font-variant-numeric:tabular-nums; }
+  .new-challenge{
+    background:var(--msg-bg); color:var(--msg-ink); border-radius:16px;
+    padding:11px 14px; font-weight:800; text-align:center; margin-bottom:10px; line-height:1.4;
+  }
+  .peek-board{ display:flex; flex-wrap:wrap; justify-content:center; gap:12px 14px; margin:16px 0; }
+  .peek-board .gem{ --gem-size:min(68px, 15vw); cursor:default; }
+
+  /* Confeti */
+  .confetti{ position:fixed; inset:0; pointer-events:none; z-index:95; overflow:hidden; }
+  .confetti i{
+    position:absolute; top:-16px; width:10px; height:14px; border-radius:3px;
+    animation:fall linear forwards;
+  }
+  @keyframes fall{
+    to{ transform:translate(var(--drift,0px), 108vh) rotate(var(--spin,540deg)); opacity:.85; }
+  }
+
+  /* ---------- Enlace Mandrágora ---------- */
+  .mandragora-link{
+    margin-top:20px; text-align:center; font-weight:800; font-size:.95rem;
+  }
+  .mandragora-link a{
+    color:#fff; text-decoration:none; display:inline-block; padding:10px 14px; min-height:42px;
+    text-shadow:0 2px 6px rgba(0,0,0,.45); border-radius:999px;
+  }
+  .mandragora-link a:hover, .mandragora-link a:focus-visible{ background:rgba(255,255,255,.16); outline:none; }
+
+  @media (max-width:520px){
+    .screen{ padding:22px 14px 20px; border-radius:30px; }
+    .game-container{ padding:10px; border-radius:36px; }
+    .mode-row{ grid-template-columns:1fr 1fr; gap:9px; }
+    .mode-card{ padding:13px 8px; min-height:96px; }
+    .board{ gap:13px 12px; }
+    button.btn{ padding:12px 18px; font-size:1.02rem; }
+    .btn-big{ font-size:1.2rem; padding:15px 28px; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    *, *::before, *::after{ animation-duration:.001s !important; animation-iteration-count:1 !important; transition-duration:.001s !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Mini menú ☰ -->
+<div class="mini-menu">
+  <button class="mini-menu-btn" id="menuBtn" aria-label="Abrir menú" aria-haspopup="true" aria-expanded="false">☰</button>
+  <nav class="mini-menu-panel" id="menuPanel" aria-label="Menú del juego">
+    <button id="menuTheme" type="button">🌙 Modo nocturno</button>
+    <button id="menuSound" type="button">🔊 Sonido: sí</button>
+    <button id="menuChallenges" type="button">🏆 Retos</button>
+    <button id="menuHelp" type="button">❓ Cómo se juega</button>
+    <button id="menuRestart" type="button">🏠 Volver al inicio</button>
+  </nav>
+</div>
+
+<div class="game-container" id="gameContainer">
+
+  <!-- ===== PORTADA ===== -->
+  <section id="startScreen" class="screen">
+    <div class="cover-gems" aria-hidden="true">
+      <span class="cover-gem" style="background:radial-gradient(circle at 30% 30%,#fff8,#FF4136)"></span>
+      <span class="cover-gem" style="background:radial-gradient(circle at 30% 30%,#fff8,#FFDC00)"></span>
+      <span class="cover-gem" style="background:radial-gradient(circle at 30% 30%,#fff8,#2ECC40)"></span>
+      <span class="cover-gem" style="background:radial-gradient(circle at 30% 30%,#fff8,#0074D9)"></span>
+      <span class="cover-gem" style="background:radial-gradient(circle at 30% 30%,#fff8,#B10DC9)"></span>
+    </div>
+    <h1>✨ JUEGO DE COLORES ✨</h1>
+    <p class="sub">¡Acomoda los colores y encuentra la combinación secreta!</p>
+
+    <p class="pick-label">¿CÓMO QUIEREN JUGAR?</p>
+    <div class="mode-row" role="group" aria-label="Modo de juego">
+      <button type="button" class="mode-card selected" id="modeTwo" aria-pressed="true">
+        <span class="mode-emoji">👥</span>
+        <span class="mode-name">2 Jugadores</span>
+        <span class="mode-desc">Uno esconde la combinación y el otro la descubre</span>
+      </button>
+      <button type="button" class="mode-card" id="modeMemory" aria-pressed="false">
+        <span class="mode-emoji">🧠</span>
+        <span class="mode-name">1 Jugador · Memoria</span>
+        <span class="mode-desc">Mira la combinación unos segundos y acomódala de memoria</span>
+      </button>
+    </div>
+
+    <p class="pick-label">¿CUÁNTOS DIAMANTES?</p>
+    <div class="dif-row" role="group" aria-label="Dificultad">
+      <button type="button" class="btn btn-orange dif-btn" data-diff="3" aria-pressed="false">💎 3 Diamantes</button>
+      <button type="button" class="btn btn-orange dif-btn" data-diff="6" aria-pressed="false">💎💎 6 Diamantes</button>
+      <button type="button" class="btn btn-orange dif-btn" data-diff="10" aria-pressed="false">💎💎💎 10 Diamantes</button>
+    </div>
+
+    <p class="hint" id="coverHint">Elige cuántos diamantes para empezar 👆</p>
+    <div class="btn-group">
+      <button type="button" class="btn btn-big hidden" id="startPrepararBtn" style="background:#f4a261; box-shadow:0 6px 0 #b4621a;">🎮 PREPARA 🎮</button>
+    </div>
+    <div class="btn-group" style="margin-top:2px;">
+      <button type="button" class="btn btn-blue" id="coverChallenges">🏆 Retos <span id="coverChallengesCount"></span></button>
+      <button type="button" class="btn btn-gray" id="coverHelp">❓ Cómo se juega</button>
+    </div>
+    <p class="best-line" id="bestLine"></p>
+    <p class="footer-note">¡Toca un diamante y luego otro para intercambiarlos, o arrástralos!</p>
+  </section>
+
+  <!-- ===== JUGADOR 1: ORGANIZAR ===== -->
+  <section id="organizeScreen" class="screen hidden">
+    <h2>🎨 JUGADOR 1 🎨</h2>
+    <p class="sub">Acomoda los diamantes para decidir la combinación secreta.<br>Toca uno y luego otro para intercambiarlos, o arrástralos.</p>
+    <div id="organizeArea" class="board"></div>
+    <div class="btn-group">
+      <button type="button" class="btn btn-gray" id="backFromOrganize">⬅ Regresar</button>
+      <button type="button" class="btn btn-blue" id="shuffleOrganize">🔀 Mezclar</button>
+      <button type="button" class="btn btn-green btn-big" id="confirmOrganize">✅ LISTO, CONTINUAR</button>
+    </div>
+  </section>
+
+  <!-- ===== PASAR EL TELÉFONO ===== -->
+  <section id="passScreen" class="screen hidden">
+    <span class="pass-emoji" aria-hidden="true">🙈</span>
+    <h2>¡Combinación guardada!</h2>
+    <p class="sub">Pasa el teléfono al <b>Jugador 2</b> sin que vea la combinación…<br>Jugador 2: cuando tengas el teléfono, toca el botón.</p>
+    <div class="btn-group">
+      <button type="button" class="btn btn-green btn-big" id="passReadyBtn">🎯 ¡Soy el Jugador 2, a jugar!</button>
+    </div>
+  </section>
+
+  <!-- ===== MEMORIA: MIRAR LA COMBINACIÓN ===== -->
+  <section id="memorizeScreen" class="screen hidden">
+    <h2>🧠 ¡MEMORÍZALA! 🧠</h2>
+    <p class="sub">Mira bien el orden de los colores y su número de posición.<br>Cuando se acabe el tiempo, se mezclan y tú los acomodas.</p>
+    <div id="memorizeArea" class="board"></div>
+    <div class="memory-bar-wrap">
+      <div class="memory-count" id="memoryCount">6</div>
+      <div class="memory-bar"><div class="memory-bar-fill" id="memoryBarFill"></div></div>
+    </div>
+    <div class="btn-group">
+      <button type="button" class="btn btn-green btn-big" id="memoryReadyBtn">✅ Ya la memoricé</button>
+    </div>
+  </section>
+
+  <!-- ===== JUEGO: INTERCAMBIAR ===== -->
+  <section id="gameScreen" class="screen hidden">
+    <h2 id="gameTitle">🎯 JUGADOR 2 🎯</h2>
+    <p class="sub" id="gameSub">Intercambia los colores hasta encontrar la combinación secreta</p>
+
+    <div class="counter-box" id="counterBox">
+      🎯 ACIERTOS: <span class="big" id="correctCount">0</span> / <span id="totalCount">0</span>
+    </div>
+    <div class="stats-row">
+      <span class="stat-chip">🔄 Intercambios: <b id="swapCount">0</b></span>
+      <span class="stat-chip">⏱️ Tiempo: <b id="timerDisplay">0:00</b></span>
+    </div>
+
+    <div id="targetSlots" class="board"></div>
+
+    <p class="message" id="gameMessage" aria-live="polite">🔁 Toca un color y luego otro para intercambiarlos, o arrastra uno sobre otro.</p>
+
+    <div class="btn-group">
+      <button type="button" class="btn btn-blue" id="verifyAttempt">✨ Verificar intento ✨</button>
+      <button type="button" class="btn hidden" id="peekBtn">👀 Volver a mirar</button>
+      <button type="button" class="btn btn-gray" id="retryBtn">↺ Reintentar</button>
+      <button type="button" class="btn btn-gray" id="backFromGame">⬅ Salir al inicio</button>
+    </div>
+  </section>
+</div>
+
+<p class="mandragora-link">
+  <a href="https://jaid227.github.io/EntropiaDigital/" target="_blank" rel="noopener noreferrer">→ © 2027 Mandrágora Entrópica | Desarrollo Web Estratégico ←</a>
+</p>
+
+<!-- ===== VENTANA: AYUDA ===== -->
+<div class="overlay" id="helpOverlay" role="dialog" aria-modal="true" aria-label="Cómo se juega">
+  <div class="overlay-card">
+    <h2>❓ Cómo se juega</h2>
+    <p><b>👥 2 Jugadores:</b> el Jugador 1 acomoda los diamantes como quiera y toca «LISTO». Luego pasa el teléfono sin que el Jugador 2 vea el orden, y el Jugador 2 intercambia los colores hasta descubrir la combinación secreta.</p>
+    <p><b>🧠 1 Jugador · Memoria:</b> la combinación se muestra unos segundos. Memorízala, porque luego se mezcla y debes acomodarla de memoria. Si te atoras, «👀 Volver a mirar» te la enseña otra vez, pero cuenta como ayuda.</p>
+    <ul>
+      <li>🔄 <b>Intercambiar:</b> toca un diamante y luego otro, o arrastra uno sobre otro. En computadora también con flechas + Enter.</li>
+      <li>🎯 El contador dice cuántos están en su posición correcta, pero no cuáles.</li>
+      <li>✨ «Verificar intento» resalta un instante los que ya están bien.</li>
+      <li>⭐ Al ganar recibes estrellas según qué tan pocos intercambios usaste. ¡Completa los retos del menú!</li>
+    </ul>
+    <div class="btn-group"><button type="button" class="btn btn-green" data-close-overlay>¡Entendido!</button></div>
+  </div>
+</div>
+
+<!-- ===== VENTANA: RETOS ===== -->
+<div class="overlay" id="challengesOverlay" role="dialog" aria-modal="true" aria-label="Retos">
+  <div class="overlay-card">
+    <h2>🏆 Retos <span id="challengesProgress"></span></h2>
+    <p style="text-align:center;">Gana estrellas completando estos retos. Se quedan guardados en este navegador.</p>
+    <div id="challengesList"></div>
+    <div class="btn-group"><button type="button" class="btn btn-green" data-close-overlay>Cerrar</button></div>
+  </div>
+</div>
+
+<!-- ===== VENTANA: VOLVER A MIRAR ===== -->
+<div class="overlay" id="peekOverlay" role="dialog" aria-modal="true" aria-label="Combinación secreta">
+  <div class="overlay-card">
+    <h2>👀 La combinación es…</h2>
+    <p style="text-align:center;">Mírala bien: esto cuenta como ayuda.</p>
+    <div class="peek-board" id="peekBoard"></div>
+    <div class="btn-group"><button type="button" class="btn btn-green btn-big" id="peekCloseBtn">✅ Ya la vi, seguir</button></div>
+  </div>
+</div>
+
+<!-- ===== VENTANA: VICTORIA ===== -->
+<div class="overlay" id="winOverlay" role="dialog" aria-modal="true" aria-label="Victoria">
+  <div class="overlay-card">
+    <h2>🎉 ¡FELICIDADES! 🎉</h2>
+    <p style="text-align:center;" id="winText">¡Encontraste la combinación secreta!</p>
+    <div class="win-stars" id="winStars" aria-label="Estrellas ganadas">⭐⭐⭐</div>
+    <div class="win-stats">
+      <div class="win-stat"><div class="ws-label">🔄 Intercambios</div><div class="ws-value" id="winSwaps">0</div></div>
+      <div class="win-stat"><div class="ws-label">⏱️ Tiempo</div><div class="ws-value" id="winTime">0:00</div></div>
+    </div>
+    <div id="winChallenges"></div>
+    <p class="best-line" id="winBest"></p>
+    <div class="btn-group">
+      <button type="button" class="btn btn-green btn-big" id="playAgainBtn">▶ Jugar otra vez</button>
+      <button type="button" class="btn btn-gray" id="winHomeBtn">🏠 Inicio</button>
+    </div>
+  </div>
+</div>
+
+<div class="confetti hidden" id="confetti" aria-hidden="true"></div>
+
+<script>
+/* ================================================================
+   ★★★ ZONA EDITABLE ★★★
+   Aquí puedes cambiar los colores, las dificultades, los tiempos
+   de memoria y los retos sin tocar el resto del código.
+   ================================================================ */
+
+// Colores posibles de los diamantes (se sortean sin repetir).
+const COLOR_SET = [
+  { color:'#FF4136', emoji:'🔴', name:'rojo' },
+  { color:'#FF851B', emoji:'🟠', name:'naranja' },
+  { color:'#FFDC00', emoji:'🟡', name:'amarillo' },
+  { color:'#2ECC40', emoji:'🟢', name:'verde' },
+  { color:'#0074D9', emoji:'🔵', name:'azul' },
+  { color:'#B10DC9', emoji:'🟣', name:'morado' },
+  { color:'#FF69B4', emoji:'🌸', name:'rosa' },
+  { color:'#39CCCC', emoji:'💎', name:'turquesa' },
+  { color:'#F012BE', emoji:'💖', name:'fucsia' },
+  { color:'#7FDBFF', emoji:'💧', name:'celeste' }
+];
+
+// Segundos para memorizar la combinación según la dificultad.
+const MEMORY_SECONDS = { 3:4, 6:6, 10:9 };
+
+// Segundos que se muestra la combinación al «Volver a mirar».
+const PEEK_SECONDS = 3;
+
+// Retos con estrella guardada. La condición se revisa al ganar.
+const CHALLENGES = [
+  { id:'gana10',      text:'Gana una partida con 10 diamantes',
+    test:function(r){ return r.difficulty === 10; } },
+  { id:'eficiente6',  text:'Gana con 6 diamantes en 5 intercambios o menos',
+    test:function(r){ return r.difficulty === 6 && r.swaps <= 5; } },
+  { id:'memoria10',   text:'Memoriza 10 diamantes sin volver a mirar',
+    test:function(r){ return r.mode === 'memoria' && r.difficulty === 10 && r.peeks === 0; } },
+  { id:'sinVerificar', text:'Gana sin usar «Verificar intento»',
+    test:function(r){ return r.verifies === 0; } }
+];
+
+/* ================================================================
+   FIN DE LA ZONA EDITABLE · De aquí en adelante va el juego.
+   ================================================================ */
+
+(function(){
+'use strict';
+
+var REDUCED_MOTION = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- Guardado (tema, sonido, retos y mejores marcas) ---------- */
+var SAVE_KEY = 'cambiaColores_v1';
+var save = { theme:'claro', sound:true, challenges:{}, best:{} };
+try {
+  var raw = localStorage.getItem(SAVE_KEY);
+  if (raw) {
+    var parsed = JSON.parse(raw);
+    if (parsed && typeof parsed === 'object') {
+      if (parsed.theme === 'nocturno' || parsed.theme === 'claro') save.theme = parsed.theme;
+      if (typeof parsed.sound === 'boolean') save.sound = parsed.sound;
+      if (parsed.challenges && typeof parsed.challenges === 'object') save.challenges = parsed.challenges;
+      if (parsed.best && typeof parsed.best === 'object') save.best = parsed.best;
+    }
+  }
+} catch(e) { /* si el navegador bloquea el guardado, el juego sigue igual */ }
+
+function persist(){
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch(e) {}
+}
+
+/* ---------- Elementos ---------- */
+function $(id){ return document.getElementById(id); }
+var startScreen = $('startScreen'), organizeScreen = $('organizeScreen'),
+    passScreen = $('passScreen'), memorizeScreen = $('memorizeScreen'),
+    gameScreen = $('gameScreen');
+var organizeArea = $('organizeArea'), memorizeArea = $('memorizeArea'), targetSlots = $('targetSlots');
+var gameMessage = $('gameMessage'), correctCountEl = $('correctCount'), totalCountEl = $('totalCount');
+var swapCountEl = $('swapCount'), timerDisplay = $('timerDisplay'), counterBox = $('counterBox');
+
+/* ---------- Estado ---------- */
+var mode = 'dos';              // 'dos' | 'memoria'
+var difficulty = null;         // 3 | 6 | 10
+var correctOrder = [];         // combinación secreta
+var currentSlots = [];         // orden actual del que adivina
+var phase = 'start';           // start | organize | pass | memorize | game
+var selectedIndex = null;
+var gameWon = false;
+var swaps = 0, verifies = 0, peeks = 0;
+var timerId = null, elapsedMs = 0, timerStartedAt = null;
+var memoryTimerId = null, peekTimerId = null;
+var messageTimerId = null;
+
+/* ---------- Sonidos suaves sintetizados ---------- */
+var audioCtx = null;
+function tone(freq, delay, dur, type, vol){
+  if (!save.sound) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    var t = audioCtx.currentTime + (delay || 0);
+    var osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+    osc.type = type || 'sine'; osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(vol || 0.12, t + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + (dur || 0.18));
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(t); osc.stop(t + (dur || 0.18) + 0.05);
+  } catch(e) {}
+}
+function sndSelect(){ tone(660, 0, 0.12, 'sine', 0.08); }
+function sndSwap(){ tone(523, 0, 0.14, 'triangle', 0.1); tone(784, 0.09, 0.16, 'triangle', 0.1); }
+function sndVerify(correct, total){
+  if (correct === 0) { tone(220, 0, 0.22, 'sine', 0.09); return; }
+  var notes = [523, 659, 784, 1047];
+  var n = Math.min(notes.length, 1 + Math.round((correct / total) * 3));
+  for (var i = 0; i < n; i++) tone(notes[i], i * 0.1, 0.2, 'triangle', 0.1);
+}
+function sndWin(){ [523,659,784,1047,1319].forEach(function(f,i){ tone(f, i*0.13, 0.32, 'triangle', 0.12); }); }
+function sndClick(){ tone(440, 0, 0.08, 'sine', 0.06); }
+
+/* ---------- Utilidades ---------- */
+function shuffle(arr){
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function getRandomColors(n){ return shuffle(COLOR_SET).slice(0, n).map(function(c){ return { color:c.color, emoji:c.emoji, name:c.name }; }); }
+function countCorrect(){
+  var c = 0;
+  for (var i = 0; i < correctOrder.length; i++)
+    if (currentSlots[i] && currentSlots[i].name === correctOrder[i].name) c++;
+  return c;
+}
+function shuffledNotSolved(){
+  // La mezcla inicial nunca sale ya resuelta.
+  var attempt, guard = 0;
+  do {
+    attempt = shuffle(correctOrder);
+    guard++;
+  } while (guard < 60 && attempt.every(function(c, i){ return c.name === correctOrder[i].name; }));
+  if (attempt.every(function(c, i){ return c.name === correctOrder[i].name; }) && attempt.length > 1) {
+    var t = attempt[0]; attempt[0] = attempt[1]; attempt[1] = t;
+  }
+  return attempt;
+}
+function formatTime(ms){
+  var s = Math.floor(ms / 1000);
+  return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2);
+}
+function setMessage(text, sticky){
+  gameMessage.textContent = text;
+  gameMessage.classList.remove('win');
+  if (messageTimerId) { clearTimeout(messageTimerId); messageTimerId = null; }
+  if (!sticky) {
+    messageTimerId = setTimeout(function(){
+      if (!gameWon) gameMessage.textContent = '🔁 Toca un color y luego otro para intercambiarlos, o arrastra uno sobre otro.';
+    }, 2600);
+  }
+}
+
+/* ---------- Pantallas ---------- */
+function goToScreen(name){
+  phase = name;
+  selectedIndex = null;
+  startScreen.classList.toggle('hidden', name !== 'start');
+  organizeScreen.classList.toggle('hidden', name !== 'organize');
+  passScreen.classList.toggle('hidden', name !== 'pass');
+  memorizeScreen.classList.toggle('hidden', name !== 'memorize');
+  gameScreen.classList.toggle('hidden', name !== 'game');
+  window.scrollTo({ top:0, behavior: REDUCED_MOTION ? 'auto' : 'smooth' });
+}
+
+/* ---------- Dibujar diamantes ---------- */
+function gemBackground(c){
+  return 'radial-gradient(circle at 30% 30%, rgba(255,255,255,.85), ' + c.color + ' 62%)';
+}
+function renderBoard(container, colors, interactive){
+  container.innerHTML = '';
+  container.className = 'board diff-' + colors.length;
+  colors.forEach(function(c, idx){
+    var wrap = document.createElement('div');
+    wrap.className = 'gem-wrap';
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'gem';
+    btn.style.background = gemBackground(c);
+    btn.dataset.index = idx;
+    btn.dataset.colorName = c.name;
+    btn.setAttribute('aria-label', 'Posición ' + (idx + 1) + ': ' + c.name);
+    if (!interactive) btn.tabIndex = -1;
+    var em = document.createElement('span');
+    em.className = 'gem-emoji';
+    em.textContent = c.emoji;
+    btn.appendChild(em);
+    if (selectedIndex === idx) btn.classList.add('selected');
+    var num = document.createElement('span');
+    num.className = 'pos-num';
+    num.textContent = idx + 1;
+    wrap.appendChild(btn);
+    wrap.appendChild(num);
+    container.appendChild(wrap);
+  });
+}
+function boardGems(container){ return Array.prototype.slice.call(container.querySelectorAll('.gem')); }
+
+/* ---------- Intercambio con animación (los diamantes se cruzan) ---------- */
+function swapInBoard(container, colors, a, b, after){
+  var gemsBefore = boardGems(container);
+  var rectA = gemsBefore[a] ? gemsBefore[a].getBoundingClientRect() : null;
+  var rectB = gemsBefore[b] ? gemsBefore[b].getBoundingClientRect() : null;
+  var hadFocus = container.contains(document.activeElement);
+
+  var t = colors[a]; colors[a] = colors[b]; colors[b] = t;
+  selectedIndex = null;
+  renderBoard(container, colors, true);
+  sndSwap();
+
+  if (!REDUCED_MOTION && rectA && rectB) {
+    var gems = boardGems(container);
+    [[a, rectB], [b, rectA]].forEach(function(pair){
+      var el = gems[pair[0]], from = pair[1];
+      if (!el) return;
+      var now = el.getBoundingClientRect();
+      var dx = from.left - now.left, dy = from.top - now.top;
+      el.style.transition = 'none';
+      el.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(1.08)';
+      el.style.zIndex = '3';
+      requestAnimationFrame(function(){
+        requestAnimationFrame(function(){
+          el.style.transition = 'transform .34s cubic-bezier(.3,.9,.4,1.15)';
+          el.style.transform = '';
+          setTimeout(function(){ el.style.transition = ''; el.style.zIndex = ''; }, 380);
+        });
+      });
+    });
+  }
+  if (hadFocus) {
+    var target = boardGems(container)[b];
+    if (target) target.focus({ preventScroll:true });
+  }
+  if (after) after();
+}
+
+function handleTap(container, colors, index, onSwap){
+  if (phase === 'game' && gameWon) return;
+  if (selectedIndex === null) {
+    selectedIndex = index;
+    renderBoard(container, colors, true);
+    sndSelect();
+    var el = boardGems(container)[index];
+    if (el && document.activeElement && container.contains(document.activeElement)) el.focus({ preventScroll:true });
+  } else if (selectedIndex === index) {
+    selectedIndex = null;
+    renderBoard(container, colors, true);
+    sndClick();
+  } else {
+    swapInBoard(container, colors, selectedIndex, index, onSwap);
+  }
+}
+
+/* Arrastrar con el dedo o el ratón + tocar para intercambiar.
+   Un solo sistema con Pointer Events para que funcione igual en
+   celular y computadora. */
+function makeInteractive(container, getColors, onSwap){
+  var drag = null;
+
+  container.addEventListener('pointerdown', function(e){
+    var gem = e.target.closest('.gem');
+    if (!gem) return;
+    if (phase === 'game' && gameWon) return;
+    drag = {
+      index: parseInt(gem.dataset.index, 10),
+      startX: e.clientX, startY: e.clientY,
+      pointerId: e.pointerId, active: false, target: null, ghost: null, sourceEl: gem
+    };
+    try { gem.setPointerCapture(e.pointerId); } catch(err) {}
+  });
+
+  container.addEventListener('pointermove', function(e){
+    if (!drag || e.pointerId !== drag.pointerId) return;
+    var dx = e.clientX - drag.startX, dy = e.clientY - drag.startY;
+    if (!drag.active && Math.hypot(dx, dy) > 12) {
+      drag.active = true;
+      var colors = getColors();
+      var c = colors[drag.index];
+      var rect = drag.sourceEl.getBoundingClientRect();
+      var ghost = document.createElement('div');
+      ghost.className = 'drag-ghost';
+      ghost.style.width = rect.width + 'px';
+      ghost.style.height = rect.height + 'px';
+      ghost.style.background = gemBackground(c);
+      ghost.style.fontSize = (rect.width * 0.42) + 'px';
+      ghost.textContent = c.emoji;
+      document.body.appendChild(ghost);
+      drag.ghost = ghost;
+      drag.sourceEl.classList.add('drag-source');
+      sndSelect();
+    }
+    if (drag.active) {
+      e.preventDefault();
+      drag.ghost.style.left = e.clientX + 'px';
+      drag.ghost.style.top = e.clientY + 'px';
+      var under = document.elementFromPoint(e.clientX, e.clientY);
+      var overGem = under && under.closest ? under.closest('.gem') : null;
+      var overIndex = (overGem && container.contains(overGem)) ? parseInt(overGem.dataset.index, 10) : null;
+      if (overIndex === drag.index) overIndex = null;
+      if (overIndex !== drag.target) {
+        boardGems(container).forEach(function(g){ g.classList.remove('drag-over'); });
+        if (overIndex !== null) boardGems(container)[overIndex].classList.add('drag-over');
+        drag.target = overIndex;
+      }
+    }
+  });
+
+  function endDrag(e, cancelled){
+    if (!drag || e.pointerId !== drag.pointerId) return;
+    var d = drag; drag = null;
+    if (d.ghost) d.ghost.remove();
+    boardGems(container).forEach(function(g){ g.classList.remove('drag-over', 'drag-source'); });
+    if (cancelled) return;
+    if (d.active) {
+      if (d.target !== null && d.target !== d.index) {
+        swapInBoard(container, getColors(), d.index, d.target, onSwap);
+      }
+    } else {
+      handleTap(container, getColors(), d.index, onSwap);
+    }
+  }
+  container.addEventListener('pointerup', function(e){ endDrag(e, false); });
+  container.addEventListener('pointercancel', function(e){ endDrag(e, true); });
+
+  /* Teclado: Enter/Espacio selecciona o intercambia (clic nativo
+     del botón, detail === 0) y las flechas mueven el foco. */
+  container.addEventListener('click', function(e){
+    if (e.detail !== 0) return; // los toques ya se atendieron arriba
+    var gem = e.target.closest('.gem');
+    if (!gem) return;
+    handleTap(container, getColors(), parseInt(gem.dataset.index, 10), onSwap);
+  });
+  container.addEventListener('keydown', function(e){
+    var gem = e.target.closest('.gem');
+    if (!gem) return;
+    var gems = boardGems(container);
+    var idx = parseInt(gem.dataset.index, 10);
+    var cols = 1, top = gems[0] ? gems[0].offsetTop : 0;
+    while (cols < gems.length && gems[cols].offsetTop === top) cols++;
+    var next = null;
+    if (e.key === 'ArrowRight') next = Math.min(gems.length - 1, idx + 1);
+    else if (e.key === 'ArrowLeft') next = Math.max(0, idx - 1);
+    else if (e.key === 'ArrowDown') next = Math.min(gems.length - 1, idx + cols);
+    else if (e.key === 'ArrowUp') next = Math.max(0, idx - cols);
+    else if (e.key === 'Home') next = 0;
+    else if (e.key === 'End') next = gems.length - 1;
+    if (next !== null) {
+      e.preventDefault();
+      gems[next].focus();
+    }
+  });
+}
+
+/* ---------- Cronómetro ---------- */
+function startTimer(){
+  stopTimer();
+  elapsedMs = 0;
+  timerStartedAt = Date.now();
+  timerDisplay.textContent = '0:00';
+  timerId = setInterval(function(){
+    timerDisplay.textContent = formatTime(elapsedMs + (Date.now() - timerStartedAt));
+  }, 250);
+}
+function pauseTimer(){
+  if (timerStartedAt !== null) {
+    elapsedMs += Date.now() - timerStartedAt;
+    timerStartedAt = null;
+  }
+  if (timerId) { clearInterval(timerId); timerId = null; }
+  timerDisplay.textContent = formatTime(elapsedMs);
+}
+function resumeTimer(){
+  if (timerStartedAt !== null || gameWon) return;
+  timerStartedAt = Date.now();
+  timerId = setInterval(function(){
+    timerDisplay.textContent = formatTime(elapsedMs + (Date.now() - timerStartedAt));
+  }, 250);
+}
+function stopTimer(){
+  if (timerId) { clearInterval(timerId); timerId = null; }
+  timerStartedAt = null;
+}
+function currentElapsed(){
+  return elapsedMs + (timerStartedAt !== null ? Date.now() - timerStartedAt : 0);
+}
+
+/* ---------- Flujo de la partida ---------- */
+function updateCounter(bump){
+  var correct = countCorrect();
+  correctCountEl.textContent = correct;
+  totalCountEl.textContent = correctOrder.length;
+  swapCountEl.textContent = swaps;
+  if (bump && !REDUCED_MOTION) {
+    counterBox.classList.remove('bump');
+    void counterBox.offsetWidth;
+    counterBox.classList.add('bump');
+  }
+  return correct;
+}
+
+function beginSolving(){
+  currentSlots = shuffledNotSolved();
+  swaps = 0; verifies = 0; peeks = 0; gameWon = false;
+  $('gameTitle').textContent = mode === 'memoria' ? '🧠 ¡A ACOMODAR DE MEMORIA! 🧠' : '🎯 JUGADOR 2 🎯';
+  $('gameSub').textContent = mode === 'memoria'
+    ? 'Intercambia los colores hasta dejarlos como los memorizaste'
+    : 'Intercambia los colores hasta encontrar la combinación secreta';
+  $('peekBtn').classList.toggle('hidden', mode !== 'memoria');
+  renderBoard(targetSlots, currentSlots, true);
+  updateCounter(false);
+  setMessage('🔁 Toca un color y luego otro para intercambiarlos, o arrastra uno sobre otro.', true);
+  goToScreen('game');
+  startTimer();
+}
+
+function onGameSwap(){
+  swaps++;
+  var correct = updateCounter(true);
+  if (correct === correctOrder.length) {
+    winGame();
+  } else {
+    setMessage('🔄 ¡Intercambio realizado! Van ' + correct + ' de ' + correctOrder.length + ' en su lugar.');
+  }
+}
+
+function starsFor(n, usedSwaps){
+  if (usedSwaps <= Math.max(2, n - 1)) return 3;
+  if (usedSwaps <= n * 2) return 2;
+  return 1;
+}
+
+function winGame(){
+  gameWon = true;
+  pauseTimer();
+  var finalMs = elapsedMs;
+  boardGems(targetSlots).forEach(function(g){ g.classList.add('winner-glow'); });
+  gameMessage.textContent = '🎉 ¡FELICIDADES! ¡Encontraste la combinación secreta! 🎉';
+  gameMessage.classList.add('win');
+  sndWin();
+  launchConfetti();
+
+  var result = {
+    mode: mode, difficulty: difficulty, swaps: swaps,
+    verifies: verifies, peeks: peeks, timeMs: finalMs
+  };
+
+  // Mejores marcas por modo y dificultad.
+  var key = mode + '_' + difficulty;
+  var prevBest = save.best[key];
+  var isRecord = false;
+  if (!prevBest || swaps < prevBest.swaps || (swaps === prevBest.swaps && finalMs < prevBest.timeMs)) {
+    save.best[key] = { swaps: swaps, timeMs: finalMs };
+    isRecord = !!prevBest;
+  }
+
+  // Retos recién completados.
+  var newOnes = [];
+  CHALLENGES.forEach(function(ch){
+    if (!save.challenges[ch.id] && ch.test(result)) {
+      save.challenges[ch.id] = true;
+      newOnes.push(ch);
+    }
+  });
+  persist();
+  refreshCoverInfo();
+
+  var stars = starsFor(difficulty, swaps);
+  $('winText').textContent = mode === 'memoria'
+    ? '¡Acomodaste la combinación de memoria! 🧠'
+    : '¡Encontraste la combinación secreta! 🎯';
+  $('winStars').textContent = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+  $('winStars').setAttribute('aria-label', stars + ' de 3 estrellas');
+  $('winSwaps').textContent = swaps;
+  $('winTime').textContent = formatTime(finalMs);
+  $('winBest').textContent = isRecord
+    ? '🏅 ¡Nueva mejor marca en este modo y dificultad!'
+    : '🏅 Mejor marca aquí: ' + save.best[key].swaps + ' intercambios · ' + formatTime(save.best[key].timeMs);
+  $('winChallenges').innerHTML = newOnes.map(function(ch){
+    return '<div class="new-challenge">⭐ ¡Reto completado! ' + ch.text + '</div>';
+  }).join('');
+
+  setTimeout(function(){ openOverlay('winOverlay'); }, REDUCED_MOTION ? 60 : 750);
+}
+
+/* ---------- Confeti ---------- */
+function launchConfetti(){
+  if (REDUCED_MOTION) return;
+  var box = $('confetti');
+  box.innerHTML = '';
+  box.classList.remove('hidden');
+  var colors = COLOR_SET.map(function(c){ return c.color; });
+  for (var i = 0; i < 90; i++) {
+    var piece = document.createElement('i');
+    piece.style.left = (Math.random() * 100) + 'vw';
+    piece.style.background = colors[i % colors.length];
+    piece.style.animationDuration = (2.2 + Math.random() * 1.8) + 's';
+    piece.style.animationDelay = (Math.random() * 0.5) + 's';
+    piece.style.setProperty('--drift', ((Math.random() - 0.5) * 220) + 'px');
+    piece.style.setProperty('--spin', ((Math.random() * 720) - 360) + 'deg');
+    if (Math.random() < 0.4) piece.style.borderRadius = '50%';
+    box.appendChild(piece);
+  }
+  setTimeout(function(){ box.classList.add('hidden'); box.innerHTML = ''; }, 4800);
+}
+
+/* ---------- Portada: modo y dificultad ---------- */
+function setMode(m){
+  mode = m;
+  $('modeTwo').classList.toggle('selected', m === 'dos');
+  $('modeTwo').setAttribute('aria-pressed', m === 'dos');
+  $('modeMemory').classList.toggle('selected', m === 'memoria');
+  $('modeMemory').setAttribute('aria-pressed', m === 'memoria');
+  refreshCoverInfo();
+}
+function setDifficulty(d){
+  difficulty = d;
+  document.querySelectorAll('.dif-btn').forEach(function(btn){
+    var on = parseInt(btn.dataset.diff, 10) === d;
+    btn.classList.toggle('selected', on);
+    btn.setAttribute('aria-pressed', on);
+  });
+  $('startPrepararBtn').classList.remove('hidden');
+  $('coverHint').textContent = mode === 'memoria'
+    ? '🧠 Tendrás ' + MEMORY_SECONDS[d] + ' segundos para memorizar ' + d + ' diamantes.'
+    : '👥 Jugador 1: prepárate para esconder ' + d + ' diamantes.';
+  refreshCoverInfo();
+}
+function challengesDoneCount(){
+  return CHALLENGES.filter(function(ch){ return save.challenges[ch.id]; }).length;
+}
+function refreshCoverInfo(){
+  $('coverChallengesCount').textContent = '⭐ ' + challengesDoneCount() + '/' + CHALLENGES.length;
+  var line = $('bestLine');
+  if (difficulty) {
+    var best = save.best[mode + '_' + difficulty];
+    line.textContent = best
+      ? '🏅 Mejor marca (' + (mode === 'memoria' ? 'Memoria' : '2 jugadores') + ', ' + difficulty + ' diamantes): ' +
+        best.swaps + ' intercambios · ' + formatTime(best.timeMs)
+      : '';
+  } else {
+    line.textContent = '';
+  }
+}
+
+$('modeTwo').addEventListener('click', function(){ setMode('dos'); sndClick(); if (difficulty) setDifficulty(difficulty); });
+$('modeMemory').addEventListener('click', function(){ setMode('memoria'); sndClick(); if (difficulty) setDifficulty(difficulty); });
+document.querySelectorAll('.dif-btn').forEach(function(btn){
+  btn.addEventListener('click', function(){ setDifficulty(parseInt(btn.dataset.diff, 10)); sndSelect(); });
+});
+
+$('startPrepararBtn').addEventListener('click', function(){
+  if (!difficulty) return;
+  sndClick();
+  correctOrder = getRandomColors(difficulty);
+  if (mode === 'dos') {
+    renderBoard(organizeArea, correctOrder, true);
+    goToScreen('organize');
+  } else {
+    startMemorize();
+  }
+});
+
+/* ---------- Jugador 1 organiza ---------- */
+makeInteractive(organizeArea, function(){ return correctOrder; }, null);
+$('shuffleOrganize').addEventListener('click', function(){
+  correctOrder = shuffle(correctOrder);
+  selectedIndex = null;
+  renderBoard(organizeArea, correctOrder, true);
+  sndSwap();
+});
+$('confirmOrganize').addEventListener('click', function(){
+  sndClick();
+  goToScreen('pass');
+});
+$('backFromOrganize').addEventListener('click', goHome);
+$('passReadyBtn').addEventListener('click', function(){ sndClick(); beginSolving(); });
+
+/* ---------- Modo Memoria ---------- */
+function startMemorize(){
+  renderBoard(memorizeArea, correctOrder, false);
+  goToScreen('memorize');
+  var total = MEMORY_SECONDS[difficulty] * 1000;
+  var endsAt = Date.now() + total;
+  var countEl = $('memoryCount'), fill = $('memoryBarFill');
+  function tick(){
+    var left = Math.max(0, endsAt - Date.now());
+    countEl.textContent = Math.ceil(left / 1000);
+    fill.style.width = (left / total * 100) + '%';
+    if (left <= 0) finishMemorize();
+  }
+  tick();
+  memoryTimerId = setInterval(tick, 100);
+}
+function finishMemorize(){
+  if (memoryTimerId) { clearInterval(memoryTimerId); memoryTimerId = null; }
+  if (phase !== 'memorize') return;
+  sndSwap();
+  beginSolving();
+}
+$('memoryReadyBtn').addEventListener('click', finishMemorize);
+
+/* ---------- Juego: verificar, mirar, reintentar, salir ---------- */
+makeInteractive(targetSlots, function(){ return currentSlots; }, onGameSwap);
+
+$('verifyAttempt').addEventListener('click', function(){
+  if (gameWon) { setMessage('🎉 ¡Ya ganaste! Juega otra vez o sal al inicio. 🎉', true); return; }
+  verifies++;
+  var correct = countCorrect();
+  sndVerify(correct, correctOrder.length);
+  boardGems(targetSlots).forEach(function(gem, i){
+    if (currentSlots[i].name === correctOrder[i].name) {
+      gem.classList.remove('correct-flash');
+      void gem.offsetWidth;
+      gem.classList.add('correct-flash');
+      setTimeout(function(){ gem.classList.remove('correct-flash'); }, 900);
+    }
+  });
+  if (correct === correctOrder.length) { winGame(); return; }
+  setMessage('📊 Tienes ' + correct + ' de ' + correctOrder.length + ' colores en la posición correcta. ¡Sigue intercambiando!');
+});
+
+$('peekBtn').addEventListener('click', function(){
+  if (gameWon || mode !== 'memoria') return;
+  peeks++;
+  pauseTimer();
+  var peekBoard = $('peekBoard');
+  peekBoard.innerHTML = '';
+  correctOrder.forEach(function(c, idx){
+    var wrap = document.createElement('div');
+    wrap.className = 'gem-wrap';
+    var gem = document.createElement('div');
+    gem.className = 'gem';
+    gem.style.background = gemBackground(c);
+    gem.setAttribute('aria-label', 'Posición ' + (idx + 1) + ': ' + c.name);
+    var em = document.createElement('span');
+    em.className = 'gem-emoji';
+    em.textContent = c.emoji;
+    gem.appendChild(em);
+    var num = document.createElement('span');
+    num.className = 'pos-num';
+    num.textContent = idx + 1;
+    wrap.appendChild(gem);
+    wrap.appendChild(num);
+    peekBoard.appendChild(wrap);
+  });
+  openOverlay('peekOverlay');
+  sndSelect();
+  if (peekTimerId) clearTimeout(peekTimerId);
+  peekTimerId = setTimeout(closePeek, PEEK_SECONDS * 1000);
+});
+function closePeek(){
+  if (peekTimerId) { clearTimeout(peekTimerId); peekTimerId = null; }
+  closeOverlay('peekOverlay');
+  if (phase === 'game' && !gameWon) {
+    resumeTimer();
+    setMessage('👀 Ayuda usada (' + peeks + '). ¡Tú puedes, sigue acomodando!');
+  }
+}
+$('peekCloseBtn').addEventListener('click', closePeek);
+
+$('retryBtn').addEventListener('click', function(){
+  sndClick();
+  beginSolving(); // misma combinación secreta, mezcla nueva
+});
+$('backFromGame').addEventListener('click', goHome);
+
+$('playAgainBtn').addEventListener('click', function(){
+  closeOverlay('winOverlay');
+  sndClick();
+  correctOrder = getRandomColors(difficulty);
+  if (mode === 'dos') {
+    renderBoard(organizeArea, correctOrder, true);
+    goToScreen('organize');
+  } else {
+    startMemorize();
+  }
+});
+$('winHomeBtn').addEventListener('click', function(){ closeOverlay('winOverlay'); goHome(); });
+
+function goHome(){
+  stopTimer();
+  if (memoryTimerId) { clearInterval(memoryTimerId); memoryTimerId = null; }
+  if (peekTimerId) { clearTimeout(peekTimerId); peekTimerId = null; }
+  gameWon = false;
+  goToScreen('start');
+  refreshCoverInfo();
+}
+
+/* ---------- Ventanas ---------- */
+function openOverlay(id){ $(id).classList.add('open'); }
+function closeOverlay(id){ $(id).classList.remove('open'); }
+document.querySelectorAll('[data-close-overlay]').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    btn.closest('.overlay').classList.remove('open');
+    sndClick();
+  });
+});
+document.querySelectorAll('.overlay').forEach(function(ov){
+  ov.addEventListener('click', function(e){
+    if (e.target === ov && ov.id !== 'peekOverlay' && ov.id !== 'winOverlay') ov.classList.remove('open');
+  });
+});
+document.addEventListener('keydown', function(e){
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.overlay.open').forEach(function(ov){
+      if (ov.id === 'peekOverlay') closePeek();
+      else if (ov.id !== 'winOverlay') ov.classList.remove('open');
+    });
+    closeMenu();
+  }
+});
+
+function renderChallenges(){
+  $('challengesProgress').textContent = '⭐ ' + challengesDoneCount() + '/' + CHALLENGES.length;
+  $('challengesList').innerHTML = CHALLENGES.map(function(ch){
+    var done = !!save.challenges[ch.id];
+    return '<div class="challenge-item' + (done ? ' done' : '') + '">' +
+      '<span class="ch-star">' + (done ? '⭐' : '☆') + '</span>' +
+      '<span><span class="ch-text">' + ch.text + '</span><br>' +
+      '<span class="ch-state">' + (done ? '¡Completado!' : 'Todavía no… ¡tú puedes!') + '</span></span></div>';
+  }).join('');
+}
+function showChallenges(){ renderChallenges(); openOverlay('challengesOverlay'); }
+$('coverChallenges').addEventListener('click', function(){ sndClick(); showChallenges(); });
+$('coverHelp').addEventListener('click', function(){ sndClick(); openOverlay('helpOverlay'); });
+
+/* ---------- Mini menú: tema, sonido, retos, ayuda, inicio ---------- */
+var menuBtn = $('menuBtn'), menuPanel = $('menuPanel');
+function closeMenu(){
+  menuPanel.classList.remove('open');
+  menuBtn.setAttribute('aria-expanded', 'false');
+}
+menuBtn.addEventListener('click', function(e){
+  e.stopPropagation();
+  var open = menuPanel.classList.toggle('open');
+  menuBtn.setAttribute('aria-expanded', open);
+  sndClick();
+});
+document.addEventListener('click', function(e){
+  if (!menuPanel.contains(e.target) && e.target !== menuBtn) closeMenu();
+});
+
+function applyTheme(){
+  document.documentElement.setAttribute('data-theme', save.theme);
+  $('menuTheme').textContent = save.theme === 'nocturno' ? '☀️ Modo claro' : '🌙 Modo nocturno';
+}
+function applySound(){
+  $('menuSound').textContent = save.sound ? '🔊 Sonido: sí' : '🔇 Sonido: no';
+}
+$('menuTheme').addEventListener('click', function(){
+  save.theme = save.theme === 'nocturno' ? 'claro' : 'nocturno';
+  persist(); applyTheme(); sndClick();
+});
+$('menuSound').addEventListener('click', function(){
+  save.sound = !save.sound;
+  persist(); applySound(); sndClick();
+});
+$('menuChallenges').addEventListener('click', function(){ closeMenu(); showChallenges(); });
+$('menuHelp').addEventListener('click', function(){ closeMenu(); openOverlay('helpOverlay'); });
+$('menuRestart').addEventListener('click', function(){ closeMenu(); goHome(); });
+
+/* ---------- Arranque ---------- */
+applyTheme();
+applySound();
+setMode('dos');
+refreshCoverInfo();
+goToScreen('start');
+})();
+</script>
+</body>
+</html>
